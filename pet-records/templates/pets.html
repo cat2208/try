@@ -1,0 +1,15 @@
+<section class="hero">
+  <div>
+    <h1>宠物档案</h1>
+    <p>共 ${count} 只</p>
+  </div>
+  <a class="btn" href="/pets/new">新增宠物</a>
+</section>
+
+<form class="searchbar" method="get" action="/pets">
+  <input type="search" name="q" value="${q}" placeholder="搜宠物名、品种、客户姓名或电话">
+  <input type="hidden" name="client_id" value="${client_id}">
+  <button class="btn btn-ghost" type="submit">搜索</button>
+</form>
+
+<div class="pet-grid">${cards}</div>

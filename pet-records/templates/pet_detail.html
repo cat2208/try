@@ -1,0 +1,180 @@
+<div class="pet-head">
+  <div class="cover">${photo_block}</div>
+  <div class="head-main">
+    <h1>${pet_name}</h1>
+    <div class="form-actions" style="margin-top:4px">
+      <a class="btn btn-ghost" href="/pets/${pet_id}/edit">编辑档案</a>
+      <a class="btn btn-ghost" href="/pets">返回列表</a>
+    </div>
+  </div>
+</div>
+
+${allergy_box}
+${care_box}
+
+<section class="panel">
+  <h2>档案信息</h2>
+  <div class="kvs">${info_html}</div>
+  ${extra_html}
+</section>
+
+<div class="grid-2">
+  <div>
+    <section class="panel" id="health">
+      <h2>健康记录 <span class="count">${event_count} 条</span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>类型</th><th>日期</th><th>项目</th><th>下次到期</th><th>医院</th><th>费用</th><th>备注</th><th></th></tr>
+          </thead>
+          <tbody>${events_html}</tbody>
+        </table>
+      </div>
+      <details class="addbox">
+        <summary>新增健康记录</summary>
+        <form method="post" action="/pets/${pet_id}/events">
+          <div class="fields">
+            <div class="field">
+              <label>类型</label>
+              <select name="kind">
+                <option>疫苗</option>
+                <option>驱虫</option>
+                <option>体检</option>
+                <option>就诊</option>
+                <option>手术</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>日期 *</label>
+              <input type="date" name="event_date" value="${today}" required>
+            </div>
+            <div class="field">
+              <label>下次到期</label>
+              <input type="date" name="next_due">
+            </div>
+            <div class="field">
+              <label>项目名</label>
+              <input type="text" name="item_name" placeholder="狂犬疫苗 / 体内驱虫">
+            </div>
+            <div class="field">
+              <label>医院 / 机构</label>
+              <input type="text" name="clinic">
+            </div>
+            <div class="field">
+              <label>批号</label>
+              <input type="text" name="batch_no">
+            </div>
+            <div class="field">
+              <label>费用</label>
+              <input type="number" name="cost" step="0.01" min="0">
+            </div>
+            <div class="field wide">
+              <label>结果 / 备注</label>
+              <textarea name="note"></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn" type="submit">保存记录</button>
+            <span class="hint">填了「下次到期」才会进入提醒</span>
+          </div>
+        </form>
+      </details>
+    </section>
+
+    <section class="panel" id="weight">
+      <h2>体重曲线 <span class="count">最新 ${latest_weight}</span></h2>
+      ${weight_chart}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>日期</th><th>体重</th><th>来源</th><th>记录人</th><th></th></tr>
+          </thead>
+          <tbody>${weights_html}</tbody>
+        </table>
+      </div>
+      <details class="addbox">
+        <summary>新增体重记录</summary>
+        <form method="post" action="/pets/${pet_id}/weights">
+          <div class="fields">
+            <div class="field">
+              <label>日期</label>
+              <input type="date" name="record_date" value="${today}">
+            </div>
+            <div class="field">
+              <label>体重（kg）*</label>
+              <input type="number" name="weight" step="0.1" min="0" required>
+            </div>
+            <div class="field">
+              <label>来源</label>
+              <select name="source">
+                <option>手动</option>
+                <option>服务单</option>
+                <option>医院</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>记录人</label>
+              <input type="text" name="recorder">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn" type="submit">保存</button>
+          </div>
+        </form>
+      </details>
+    </section>
+  </div>
+
+  <div>
+    <section class="panel">
+      <h2>客户</h2>
+      ${client_html}
+    </section>
+
+    <section class="panel" id="album">
+      <h2>相册</h2>
+      <div class="album">${photos_html}</div>
+      <div class="addbox" style="padding:12px 14px">
+        <label class="hint" for="albumFile">上传照片（可多选，自动保存）</label>
+        <input type="file" accept="image/*" multiple id="albumFile" style="margin-top:6px">
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  var input = document.getElementById('albumFile');
+  if (!input) return;
+  var petPath = '/pets/${pet_id}/photos';
+  input.addEventListener('change', function () {
+    var files = Array.prototype.slice.call(input.files || []);
+    if (!files.length) return;
+    input.disabled = true;
+    var chain = Promise.resolve();
+    files.forEach(function (f) {
+      chain = chain.then(function () {
+        return new Promise(function (resolve) {
+          var reader = new FileReader();
+          reader.onload = function () {
+            fetch('/api/upload', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name: f.name, data: reader.result })
+            }).then(function (r) { return r.json(); }).then(function (j) {
+              if (!j.ok) { alert(j.error || '上传失败'); resolve(); return; }
+              return fetch(petPath, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'url=' + encodeURIComponent(j.url)
+              }).then(function () { resolve(); });
+            }).catch(function () { resolve(); });
+          };
+          reader.readAsDataURL(f);
+        });
+      });
+    });
+    chain.then(function () { location.reload(); });
+  });
+})();
+</script>

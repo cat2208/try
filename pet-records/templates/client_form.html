@@ -1,0 +1,41 @@
+<section class="hero">
+  <div>
+    <h1>新增客户</h1>
+    <p>只要姓名就能建，其余以后补。</p>
+  </div>
+</section>
+
+<section class="panel">
+  <form method="post" action="/clients/new">
+    <div class="fields">
+      <div class="field">
+        <label>姓名 *</label>
+        <input type="text" name="name" required autofocus>
+      </div>
+      <div class="field">
+        <label>电话</label>
+        <input type="tel" name="phone">
+      </div>
+      <div class="field">
+        <label>微信</label>
+        <input type="text" name="wechat">
+      </div>
+      <div class="field">
+        <label>来源</label>
+        <input type="text" name="source" placeholder="到店 / 朋友介绍 / 大众点评">
+      </div>
+      <div class="field wide">
+        <label>地址</label>
+        <input type="text" name="address">
+      </div>
+      <div class="field wide">
+        <label>备注</label>
+        <textarea name="note"></textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn" type="submit">保存</button>
+      <a class="btn btn-ghost" href="/clients">取消</a>
+    </div>
+  </form>
+</section>
