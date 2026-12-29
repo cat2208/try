@@ -1,0 +1,156 @@
+<section class="hero">
+  <div>
+    <h1>${heading}</h1>
+    <p>带 * 的必填，其余随时回来补。</p>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>归属客户</h2>
+  <div class="fields">
+    <div class="field wide">
+      <label>客户</label>
+      <select name="client_id" form="petForm">${client_options}</select>
+    </div>
+  </div>
+  <details class="addbox">
+    <summary>客户不在列表里，现场建一个</summary>
+    <form method="post" action="/pets/new/client">
+      <div class="fields">
+        <div class="field">
+          <label>客户姓名</label>
+          <input type="text" name="name">
+        </div>
+        <div class="field">
+          <label>电话</label>
+          <input type="tel" name="phone">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-ghost" type="submit">建客户并返回</button>
+        <span class="hint">建好后会自动选中</span>
+      </div>
+    </form>
+  </details>
+</section>
+
+<form id="petForm" method="post" action="${action}">
+  <section class="panel">
+    <h2>基本信息</h2>
+    <div class="fields">
+      <div class="field">
+        <label>名字 *</label>
+        <input type="text" name="name" value="${name}" required>
+      </div>
+      <div class="field">
+        <label>种类</label>
+        <select name="species">${species_options}</select>
+      </div>
+      <div class="field">
+        <label>品种</label>
+        <input type="text" name="breed" value="${breed}" placeholder="柯基 / 英短">
+      </div>
+      <div class="field">
+        <label>性别</label>
+        <select name="sex">${sex_options}</select>
+      </div>
+      <div class="field">
+        <label>生日（可估算）</label>
+        <input type="date" name="birthday" value="${birthday}">
+      </div>
+      <div class="field">
+        <label>领养 / 到家日期</label>
+        <input type="date" name="adopted_at" value="${adopted_at}">
+      </div>
+      <div class="field">
+        <label>来源</label>
+        <input type="text" name="origin" value="${origin}" placeholder="购买 / 领养 / 朋友送">
+      </div>
+      <div class="field">
+        <label>毛色</label>
+        <input type="text" name="color" value="${color}">
+      </div>
+      <div class="field">
+        <label>绝育</label>
+        <select name="neutered">${neutered_options}</select>
+      </div>
+      <div class="field">
+        <label>芯片号</label>
+        <input type="text" name="chip_no" value="${chip_no}">
+      </div>
+      <div class="field">
+        <label>免疫证号</label>
+        <input type="text" name="vaccine_cert" value="${vaccine_cert}">
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>照片</h2>
+    <div class="fields">
+      <div class="field">
+        <label>封面照片</label>
+        <input type="file" accept="image/*" id="coverFile">
+        <span class="hint">选完会自动上传</span>
+        ${photo_preview}
+      </div>
+    </div>
+    <input type="hidden" name="photo" id="photoInput" value="${photo_val}">
+  </section>
+
+  <section class="panel">
+    <h2>健康与护理</h2>
+    <div class="fields">
+      <div class="field wide">
+        <label>过敏史（会显示在档案顶部红色警示）</label>
+        <textarea name="allergy" placeholder="例：鸡肉过敏；对某品牌浴液过敏">${allergy}</textarea>
+      </div>
+      <div class="field wide">
+        <label>护理注意（寄养、美容前必看）</label>
+        <textarea name="care_note" placeholder="例：怕吹风机；会咬人需戴嘴套；不能和其他公狗同笼">${care_note}</textarea>
+      </div>
+      <div class="field wide">
+        <label>既往病史</label>
+        <textarea name="medical_history">${medical_history}</textarea>
+      </div>
+      <div class="field wide">
+        <label>常用药</label>
+        <textarea name="meds">${meds}</textarea>
+      </div>
+      <div class="field wide">
+        <label>备注</label>
+        <textarea name="note">${note}</textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn" type="submit">保存</button>
+      <a class="btn btn-ghost" href="/pets">取消</a>
+    </div>
+  </section>
+</form>
+
+<script>
+(function () {
+  var file = document.getElementById('coverFile');
+  var hidden = document.getElementById('photoInput');
+  var preview = document.getElementById('photoPreview');
+  if (!file || !hidden) return;
+  file.addEventListener('change', function () {
+    var f = file.files && file.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      fetch('/api/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: f.name, data: reader.result })
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j.ok) { alert(j.error || '上传失败'); return; }
+        hidden.value = j.url;
+        if (preview) { preview.src = j.url; preview.style.display = 'block'; }
+      }).catch(function () { alert('上传失败'); });
+    };
+    reader.readAsDataURL(f);
+  });
+})();
+</script>

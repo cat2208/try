@@ -1,0 +1,54 @@
+<section class="hero">
+  <div>
+    <h1>到期提醒</h1>
+    <p>按每条记录里的「下次到期日」自动计算，最急的排在最上面。</p>
+  </div>
+  <div>
+    <a class="btn btn-ghost" href="/pets/new">新增宠物</a>
+    <a class="btn" href="/clients/new">新增客户</a>
+  </div>
+</section>
+
+<div class="stats">
+  <div class="stat"><span>宠物档案</span><b>${pet_count}</b></div>
+  <div class="stat"><span>客户</span><b>${client_count}</b></div>
+  <div class="stat hot"><span>已过期</span><b>${overdue_count}</b></div>
+  <div class="stat soon"><span>7 天内到期</span><b>${week_count}</b></div>
+  <div class="stat"><span>30 天内到期</span><b>${month_count}</b></div>
+</div>
+
+<section class="panel">
+  <h2>已过期 <span class="count danger">${overdue_count}</span></h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>宠物</th><th>项目</th><th>下次到期</th><th>状态</th><th>客户</th></tr>
+      </thead>
+      <tbody>${overdue_rows}</tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>7 天内到期 <span class="count warn">${week_count}</span></h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>宠物</th><th>项目</th><th>下次到期</th><th>状态</th><th>客户</th></tr>
+      </thead>
+      <tbody>${week_rows}</tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>30 天内到期 <span class="count info">${month_count}</span></h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>宠物</th><th>项目</th><th>下次到期</th><th>状态</th><th>客户</th></tr>
+      </thead>
+      <tbody>${month_rows}</tbody>
+    </table>
+  </div>
+</section>
